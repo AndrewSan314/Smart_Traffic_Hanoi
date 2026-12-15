@@ -1,0 +1,18 @@
+[project]
+name = "smart-traffic-hanoi"
+version = "0.1.0"
+description = "Điều khiển đèn giao thông cho dòng xe máy Hà Nội, thử nghiệm tại phường Cầu Giấy"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+  "eclipse-sumo==1.28.0",
+  "sumolib==1.28.0",
+  "traci==1.28.0",
+  "matplotlib==3.10.8",
+]
+
+[dependency-groups]
+dev = ["pytest==9.1.1"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

@@ -1,0 +1,596 @@
+\documentclass[t, aspectratio=169, 11pt]{beamer}
+\usepackage[utf8]{vietnam}
+\usepackage{amsmath,amssymb,lmodern,booktabs,pgfplots}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{arrows.meta,positioning}
+\def\slideContentLeftMargin{0.8cm}
+\def\slideContentRightMargin{0.8cm}
+\def\hustHeaderHeight{0.85cm}
+\def\slideContentBotMargin{1.5cm}
+\usepackage[red, 169]{beamerthemeHUST} % doi red -> blue neu muon nen xanh
+
+\definecolor{hustblue}{HTML}{005A8C}
+\definecolor{muted}{HTML}{6B7280}
+\definecolor{barbase}{HTML}{A8B0BA}
+\setbeamerfont{frametitle}{size=\large,series=\bfseries}
+\setbeamercolor{itemize item}{fg=hustprimary}
+\setbeamercolor{itemize subitem}{fg=hustprimary}
+\setbeamercolor{enumerate item}{fg=hustprimary}
+\setbeamercolor{block title}{bg=hustblue,fg=white}
+\setbeamercolor{block body}{bg=hustblue!7}
+\setbeamercolor{block title alerted}{bg=hustprimary,fg=white}
+\setbeamercolor{block body alerted}{bg=hustprimary!6}
+\setbeamercolor{alerted text}{fg=hustprimary}
+\setbeamertemplate{bibliography item}[text]
+\setbeamertemplate{bibliography entry article}{}
+\newcommand{\nguon}[1]{{\scriptsize\color{muted}#1\par}}
+\newcommand{\Qp}{Q^{+}}
+\newcommand{\dat}{{\color{hustblue}\textbf{Đạt}}}
+\newcommand{\chua}{\leavevmode{\color{hustprimary}\textbf{Chưa}}}
+\usepackage{array}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\setbeamercolor{bibliography entry author}{fg=black}
+\setbeamercolor{bibliography entry title}{fg=black}
+\setbeamercolor{bibliography entry note}{fg=black}
+\setbeamercolor{bibliography item}{fg=hustprimary}
+
+\renewcommand{\titlePageTitleX}{-0.5cm}
+\renewcommand{\titlePageTitleY}{-0.3cm}
+\renewcommand{\hustTitleAlign}{\alignLeft}
+\renewcommand{\hustSubtitleAlign}{\alignLeft}
+\renewcommand{\hustAuthorAlign}{\alignLeft}
+\renewcommand{\hustInstAlign}{\alignLeft}
+
+\title{\LARGE Điều khiển đèn giao thông cho dòng xe máy Hà Nội}
+\subtitle{\rule{0pt}{2em}\large Cài đặt và cải tiến thuật toán G2P, thử nghiệm tại phường Cầu Giấy}
+% TODO: dien ten va MSSV cua nhom
+\author{\texorpdfstring{[Họ tên -- MSSV] \\ {}[Họ tên -- MSSV]}{Nhom}}
+\institute{Nhập môn Trí tuệ nhân tạo -- 2026.1}
+
+\begin{document}
+\husttitlepage
+\useStyleLogoOnly
+\useThinBar
+
+\begin{frame}{Nội dung}
+	\vspace{0.5em}
+	\tableofcontents
+\end{frame}
+\resetPageCount
+\showPageNumber
+
+% ============================================================ 1
+\section{Bài toán}
+
+\begin{frame}{Khu thử nghiệm: 5 nút đèn ở phường Cầu Giấy}
+	\begin{columns}[T]
+		\begin{column}{0.47\textwidth}
+			\centering
+			\includegraphics[height=5.7cm]{ward-map.png}
+		\end{column}
+		\begin{column}{0.51\textwidth}
+			\small\renewcommand{\arraystretch}{1.1}
+			\begin{tabular}{@{}cL{5.9cm}@{}}
+				\toprule
+				Nút & Vị trí \\
+				\midrule
+				\textbf{1} & \textbf{Trần Thái Tông -- Duy Tân} \\
+				2 & Nguyễn Hữu An -- Tôn Thất Thuyết \\
+				3 & Thành Thái -- Dương Đình Nghệ kéo dài \\
+				4 & Hoàng Quán Chi -- Phạm Văn Bạch \\
+				5 & Dương Đình Nghệ -- Trung Kính \\
+				\bottomrule
+			\end{tabular}
+			\vspace{0.5em}
+			\begin{itemize}
+				\item Khoảng 1,2 $\times$ 1,2 km, 1.024 đoạn đường.
+				\item Nút 1 có số đếm thật, dùng làm \textbf{điểm neo}.
+				\item Nút 5 giáp ranh phường Yên Hòa.
+			\end{itemize}
+		\end{column}
+	\end{columns}
+	\nguon{Đường, đèn và ranh giới phường: \textcopyright{} OpenStreetMap contributors, 12/2026 (địa giới sau 1/7/2025).}
+\end{frame}
+
+\begin{frame}{Tại nút đã khảo sát trong khu, 86\% số xe là xe máy}
+	\begin{columns}[T]
+		\begin{column}{0.5\textwidth}
+			\vspace{0.3em}
+			\begin{tabular}{lrr}
+				\toprule
+				Loại xe & Xe/giờ & Tỷ lệ \\
+				\midrule
+				\textbf{Xe máy} & \textbf{20.244} & \textbf{86,4\%} \\
+				Ô tô con & 3.044 & 13,0\% \\
+				Xe tải & 68 & 0,3\% \\
+				Xe khách & 48 & 0,2\% \\
+				Xe đạp & 36 & 0,2\% \\
+				\midrule
+				Tổng & 23.440 & \\
+				\bottomrule
+			\end{tabular}
+			\vspace{0.6em}
+
+			\nguon{Nút 1, Trần Thái Tông -- Duy Tân, bảng 2 của \cite{huce}. Bài báo không ghi ngày khảo sát.}
+		\end{column}
+		\begin{column}{0.46\textwidth}
+			\textbf{Khác với dữ liệu của các paper}
+			\begin{itemize}
+				\item Xe máy đi song song trong một làn, len lên đầu hàng chờ.
+				\item Một làn thoát được nhiều xe máy hơn hẳn ô tô.
+				\item Làn dùng chung cho cả đi thẳng và rẽ.
+			\end{itemize}
+			\vspace{0.6em}
+			\textbf{Câu hỏi}\\
+			Thuật toán tốt trên dữ liệu quốc tế có còn tốt ở đây không? Nếu không, sửa ở đâu?
+		\end{column}
+	\end{columns}
+\end{frame}
+
+\begin{frame}{Đèn giao thông là bài toán ra quyết định tuần tự}
+	\begin{center}
+		\begin{tikzpicture}[font=\small, box/.style={draw=hustblue, fill=hustblue!7, rounded corners=2pt, minimum width=3.6cm, minimum height=1.15cm, align=center}]
+			\node[box] (env) {\textbf{Nút giao}\\mô phỏng bằng SUMO};
+			\node[box, right=4.6cm of env] (ag) {\textbf{Bộ điều khiển}\\luật hoặc mạng nơ-ron};
+			\draw[-{Latex}, thick, hustblue] ([yshift=3mm]env.east) -- node[above] {trạng thái: xe trên từng làn} ([yshift=3mm]ag.west);
+			\draw[-{Latex}, thick, hustprimary] ([yshift=-3mm]ag.west) -- node[below] {hành động: pha xanh tiếp theo} ([yshift=-3mm]env.east);
+		\end{tikzpicture}
+	\end{center}
+	\vspace{0.4em}
+	\begin{columns}[T]
+		\begin{column}{0.47\textwidth}
+			\begin{block}{Thuật toán quyết định}
+				\begin{itemize}
+					\item Pha nào được xanh
+					\item Giữ xanh bao lâu (10--60 giây)
+				\end{itemize}
+			\end{block}
+		\end{column}
+		\begin{column}{0.47\textwidth}
+			\begin{block}{Cố định vì an toàn}
+				\begin{itemize}
+					\item Vàng 3 giây, đỏ toàn phần 2 giây
+					\item Các hướng được phép xanh cùng lúc
+				\end{itemize}
+			\end{block}
+		\end{column}
+	\end{columns}
+\end{frame}
+
+% ============================================================ 2
+\section{Nghiên cứu liên quan}
+
+\begin{frame}{Từng ý tưởng đã có, nhóm kết hợp chúng trong G2P}
+	\small\renewcommand{\arraystretch}{1.12}
+	\begin{tabular}{@{}L{4.1cm}L{6.1cm}L{3.4cm}@{}}
+		\toprule
+		Nghiên cứu & Ý chính & Liên quan đến nhóm \\
+		\midrule
+		Max-Pressure \cite{mp} & Ưu tiên pha có chênh lệch hàng chờ vào--ra lớn nhất & Nền tảng, mốc so sánh \\
+		PressLight \cite{presslight}, MPLight \cite{mplight} & Dùng áp lực để huấn luyện mạng DQN & Mốc so sánh RL \\
+		SCMP \cite{scmp} & Max-Pressure có tính chi phí đổi pha & Đã xử lý đổi pha \\
+		Agarwal và cộng sự \cite{ludhiana} & Max-Pressure + RL cho dòng xe hỗn hợp tại Ấn Độ & Đã xử lý xe hỗn hợp \\
+		\textbf{G2P} \cite{g2p} & Áp lực chỉ tính xe kịp tới nút trong pha & \textbf{Paper chính} \\
+		\bottomrule
+	\end{tabular}
+	\vspace{0.8em}
+
+	\textbf{Đóng góp dự kiến:} đưa đặc điểm dòng xe máy và thời gian mất khi đổi pha vào G2P, đo ảnh hưởng của từng phần trên khu 5 nút đèn ở phường Cầu Giấy, có một nút neo bằng số đếm thật.
+\end{frame}
+
+% ============================================================ 3
+\section{Paper chính: G2P}
+
+\begin{frame}{G2P chỉ đếm những xe kịp tới nút trong pha này}
+	\begin{center}
+		\begin{tikzpicture}[font=\small, car/.style={fill=hustblue, rounded corners=1pt, minimum width=4.2mm, minimum height=2.4mm, inner sep=0pt}, farq/.style={car, fill=barbase}, outq/.style={car, fill=hustprimary}]
+			\fill[black!7] (-7.2,-0.45) rectangle (6.2,0.45);
+			\fill[black!14] (0,-0.85) rectangle (1.5,0.85);
+			\foreach \x in {-0.5,-1.15,-1.8,-2.6,-3.3} \node[car] at (\x,0) {};
+			\foreach \x in {-4.6,-5.3,-6.0,-6.7} \node[farq] at (\x,0) {};
+			\foreach \x in {2.4,3.3} \node[outq] at (\x,0) {};
+			\draw[dashed, thick] (-3.95,-0.8) -- (-3.95,0.8);
+			\draw[{Latex}-{Latex}] (-3.95,-1.0) -- node[below] {tầm hiệu quả $L_{\max}$} (0,-1.0);
+			\node[above, hustblue] at (-2,0.5) {$\Qp$: kịp tới};
+			\node[above, muted] at (-5.6,0.5) {ở xa, không tính};
+			\node[above, hustprimary] at (3.8,0.5) {$Q_{\text{ra}}$: làm giảm áp lực};
+			\node at (0.75,0) {nút};
+		\end{tikzpicture}
+	\end{center}
+	\vspace{0.3em}
+	\begin{columns}[T]
+		\begin{column}{0.5\textwidth}
+			\textbf{Tầm hiệu quả}
+			\vspace{-0.9em}\[ L_{\max} = \min(V_{\text{đường}}, V_{\text{xe}})\,\Delta t \]\vspace{-1.1em}
+
+			\textbf{Áp lực một hướng đi}
+			\vspace{-0.9em}\[ P(T_j) = \Qp(\text{làn vào}) - \sum Q(\text{làn ra}) \]
+		\end{column}
+		\begin{column}{0.46\textwidth}
+			\textbf{Chọn pha}
+			\vspace{-0.9em}\[ s^{*} = \arg\max_{s_i} \sum_{T_j \in s_i} P(T_j) \]
+			Không cần biết tỷ lệ rẽ. Đường phía trước càng đông thì áp lực càng thấp.
+		\end{column}
+	\end{columns}
+	\nguon{Công thức (3), (9), (11) và thuật toán 1 của \cite{g2p}.}
+\end{frame}
+
+\begin{frame}{G2P-MPLight đưa áp lực này vào mạng DQN}
+	\begin{columns}[T]
+		\begin{column}{0.5\textwidth}
+			\small\begin{tabular}{@{}lL{4.6cm}@{}}
+				\toprule
+				Trạng thái & Pha hiện tại, áp lực G2P của 12 hướng đi, trạng thái giao thông mở rộng \\
+				\midrule
+				Hành động & Chọn 1 trong 8 pha, tối thiểu 10 giây \\
+				\midrule
+				Phần thưởng & $-\left|\sum Q_{\text{vào}} - \sum Q_{\text{ra}}\right|$ \\
+				\midrule
+				Mạng & MPLight, dùng chung trọng số cho mọi nút \\
+				\bottomrule
+			\end{tabular}
+		\end{column}
+		\begin{column}{0.46\textwidth}
+			\textbf{Thời gian đi lại trung bình (giây)}\\[0.4em]
+			\small
+			\begin{tabular}{lrr}
+				\toprule
+				& Jinan 1 & Hangzhou 1 \\
+				\midrule
+				Max-Pressure & 374,6 & 365,1 \\
+				G2P (luật) & 353,1 & 311,1 \\
+				MPLight & 341,2 & 329,9 \\
+				Advanced-MPLight & 284,5 & 306,4 \\
+				\textbf{G2P-MPLight} & \textbf{282,6} & \textbf{306,2} \\
+				\bottomrule
+			\end{tabular}
+			\vspace{0.5em}
+
+			Hơn MPLight rõ rệt, nhưng chỉ nhỉnh hơn Advanced-MPLight.
+		\end{column}
+	\end{columns}
+	\vspace{0.6em}
+	\nguon{Số do tác giả công bố, bảng 1 của \cite{g2p}, mô phỏng CityFlow. Nhóm chưa chạy lại.}
+\end{frame}
+
+% ============================================================ 4
+\section{Pipeline và độ tin cậy của dữ liệu}
+
+\begin{frame}{Pipeline: mỗi bước đều có nguồn và cách kiểm tra}
+	\vspace{0.2em}
+	\begin{center}
+		\begin{tikzpicture}[font=\footnotesize, node distance=0.32cm,
+			b/.style={draw=hustblue, fill=hustblue!7, rounded corners=2pt, text width=2.32cm, minimum height=1.75cm, align=center, inner sep=3pt},
+			k/.style={draw=hustprimary!60, fill=hustprimary!5, rounded corners=2pt, text width=2.32cm, minimum height=1.75cm, align=center, inner sep=3pt}]
+			\node[b] (a) {\textbf{1. Dữ liệu thô}\\Số đếm, lịch đèn, bản đồ};
+			\node[b, right=of a] (b) {\textbf{2. Mạng đường}\\OSM đổi sang SUMO};
+			\node[b, right=of b] (c) {\textbf{3. Dòng xe}\\Sinh xe theo số đếm};
+			\node[b, right=of c] (d) {\textbf{4. Thuật toán}\\Luật và mạng RL};
+			\node[b, right=of d] (e) {\textbf{5. Đánh giá}\\Nhiều seed, từng loại xe};
+			\foreach \x/\y in {a/b,b/c,c/d,d/e} \draw[-{Latex}, thick, hustblue] (\x) -- (\y);
+			\node[k, below=0.75cm of a] (ka) {So từng ô với PDF gốc, lưu mã SHA-256};
+			\node[k, below=0.75cm of b] (kb) {So số làn với khảo sát, so vị trí đèn};
+			\node[k, below=0.75cm of c] (kc) {So lưu lượng vào với số đếm (GEH)};
+			\node[k, below=0.75cm of d] (kd) {Chạy lại trên benchmark của paper};
+			\node[k, below=0.75cm of e] (ke) {Tách seed train, chọn và test};
+			\foreach \x/\y in {a/ka,b/kb,c/kc,d/kd,e/ke} \draw[-{Latex}, hustprimary] (\x) -- (\y);
+		\end{tikzpicture}
+	\end{center}
+	\vspace{0.1em}
+	\textbf{Nguyên tắc:} mỗi con số được ghi rõ là \emph{đo thật}, \emph{suy ra} hay \emph{giả định}. Bước nào kiểm tra chưa đạt thì sửa xong mới huấn luyện.
+\end{frame}
+
+\begin{frame}{Dữ liệu lấy ở đâu}
+	\small
+	\begin{tabular}{@{}L{4.4cm}L{6.1cm}L{2.6cm}@{}}
+		\toprule
+		Dữ liệu & Nguồn & Loại \\
+		\midrule
+		Nút 1: 12 hướng, 5 loại xe & Đếm tay tại nút, bảng 2, trang 5 \cite{huce} & \textbf{Đo thật} \\
+		Nút 1: số làn, bề rộng làn & Bảng 1, trang 5 \cite{huce} & \textbf{Đo thật} \\
+		Nút 1: lịch đèn 142 giây & Trang 5 \cite{huce} & \textbf{Đo thật} \\
+		Hình dạng đường, vị trí đèn & OpenStreetMap, tháng 10 và 12/2026 & Cộng đồng vẽ \\
+		\midrule
+		Thời điểm từng xe tới nút & Ngẫu nhiên (Poisson) quanh số đếm & Suy ra \\
+		Nút 2--5: lưu lượng, lịch đèn & \emph{Sẽ} sinh tuyến đi khớp số đếm nút 1, nhiều kịch bản & Suy ra \\
+		\midrule
+		Vàng 3 giây, đỏ 2 giây & Theo thiết lập của \cite{g2p} & Giả định \\
+		Cách chạy của xe máy & Tham số SUMO, cần hiệu chỉnh & Giả định \\
+		\bottomrule
+	\end{tabular}
+	\vspace{0.6em}
+
+	Nguồn số đếm là bài báo tạp chí khảo sát đúng nút 1. Nhóm lưu file PDF gốc kèm mã SHA-256 để kiểm tra lại được.
+\end{frame}
+
+\begin{frame}{Điều gì đảm bảo dữ liệu và code đúng}
+	\small
+	\renewcommand{\arraystretch}{1.08}\begin{tabular}{@{}L{4.1cm}L{8.2cm}l@{}}
+		\toprule
+		Câu hỏi & Cách kiểm tra và kết quả & \\
+		\midrule
+		Chép số có sai không? & 60 ô và tổng 23.440 xe/giờ khớp PDF gốc & \dat \\
+		Nút 1 có đúng hình không? & Số làn 3--3--2--2 khớp khảo sát & \dat \\
+		Đèn có thật không? & 5 nút cách đèn trên OSM không quá 20 m; nút 1 thấy trên Street View & \dat \\
+		Xe vào nút 1 có đúng? & GEH lớn nhất 3,5 trên 12 hướng (ngưỡng thường dùng: dưới 5) & \dat \\
+		Code RL có chạy đúng? & IDQN trên Cologne 8: 22,2 giây, paper \cite{resco}: 22,06 giây & \dat \\
+		Code G2P có đúng paper? & Phải chạy lại trên Jinan, Hangzhou & \chua \\
+		Xe đi đúng chiều vào nút? & Từng sai ở nhánh B, đã sửa và có test tự động & \dat \\
+		Nút chịu được xe như thật? & Ở 100\% số đếm, chỉ 50--76\% xe tới đích & \chua \\
+		\bottomrule
+	\end{tabular}
+	\vspace{0.5em}
+
+	\nguon{GEH: độ lệch giữa số xe sinh ra và số đếm, 3 seed. Test tự động nằm trong repo của nhóm. IDQN: 1 seed.}
+\end{frame}
+
+\begin{frame}{Những điểm chưa chắc chắn và cách nhóm xử lý}
+	\small
+	\renewcommand{\arraystretch}{1.12}\begin{tabular}{@{}L{6.8cm}L{6.9cm}@{}}
+		\toprule
+		Điểm yếu & Cách xử lý \\
+		\midrule
+		Nguồn không ghi ngày và giờ khảo sát & Không gọi là giờ cao điểm; thử nhiều mức xe \\
+		Chỉ có một nguồn số đếm & Đổi lưu lượng $\pm$30\%, tỷ lệ xe máy 70--90\%; tự quay video đếm đối chứng nếu được \\
+		Mô phỏng VISSIM của chính nguồn chỉ phục vụ 18.480 xe/giờ (79\% số đếm) & Dùng làm mốc đối chiếu cho SUMO; không đòi hỏi 100\% \\
+		Nhãn hướng ở bảng 3 (VISSIM) không khớp bảng 2 & Chỉ dùng số tổng của bảng 3 \\
+		Làn trong SUMO rộng 3,2 m, khảo sát 3,5 m; nhánh C chỉ 1 làn phía trước nút & Sửa mạng trước khi huấn luyện \\
+		Nút 2--5 không có số đếm & Thử nhiều kịch bản; ưu tiên quay video đếm ở đây \\
+		\bottomrule
+	\end{tabular}
+	\vspace{0.6em}
+
+	\textbf{Phạm vi kết luận:} so sánh thuật toán trong cùng một mô phỏng, chưa khẳng định mức giảm ùn tắc ngoài đường thật.
+\end{frame}
+
+% ============================================================ 5
+\section{Thử trước tại nút 1}
+
+\begin{frame}{Nút 1: mô phỏng chưa chịu được lưu lượng thật}
+	\begin{columns}[T]
+		\begin{column}{0.56\textwidth}
+			\begin{tikzpicture}
+				\begin{axis}[width=7.9cm, height=5.3cm, xmin=20, xmax=122, clip=false, ymin=0, ymax=108, xtick={25,50,75,100}, ytick={0,50,100},
+					xlabel={Lưu lượng so với khảo sát (\%)}, ylabel={Xe tới đích (\%)}, axis lines=left, ymajorgrids, grid style={black!10},
+					tick label style={font=\footnotesize}, label style={font=\footnotesize}, every axis plot/.append style={very thick, mark size=2.6pt}]
+					\addplot[hustblue, mark=*] coordinates {(25,100) (50,100) (75,94.1) (100,75.5)} node[right, font=\footnotesize, text=black] {2 pha: 76};
+					\addplot[hustprimary, mark=square*] coordinates {(25,100) (50,94.0) (75,65.1) (100,49.7)} node[right, font=\footnotesize, text=black] {3 pha: 50};
+				\end{axis}
+			\end{tikzpicture}
+		\end{column}
+		\begin{column}{0.41\textwidth}
+			\vspace{0.3em}
+			\begin{itemize}
+				\item Từ 50\% lưu lượng trở lên, lịch 3 pha bắt đầu quá tải.
+				\item VISSIM của bài báo phục vụ được 79\% số đếm.
+				\item Phải sửa bề rộng làn và tốc độ thoát xe trước khi huấn luyện.
+			\end{itemize}
+		\end{column}
+	\end{columns}
+	\nguon{Đèn cố định, 3 seed, 30 phút có xe vào, tính tới phút 40. Kết quả sơ bộ.}
+\end{frame}
+
+\begin{frame}{Nút 1: áp nguyên G2P thua xa Max-Pressure ở cả hai lịch đèn}
+	\begin{columns}[T]
+		\begin{column}{0.49\textwidth}
+			\centering\textbf{Lịch 3 pha (theo khảo sát)}\\[0.2em]
+			\begin{tikzpicture}
+				\begin{axis}[xbar, scale only axis, width=3.5cm, height=3.1cm, xmin=0, xmax=170, enlarge x limits=false, ytick={1,2,3,4,5}, yticklabels={G2P (chỉ xe đứng),G2P (code tác giả),Max-Pressure,Actuated,Cố định}, ymin=0.4, ymax=5.6, bar width=8pt, bar shift=0pt,
+					axis x line=none, axis y line*=left, ytick style={draw=none}, yticklabel style={font=\footnotesize, align=right}, nodes near coords, point meta=explicit symbolic, every node near coord/.append style={font=\footnotesize, text=black, anchor=west}]
+					\addplot[fill=barbase, draw=none] coordinates {(143.3,5) [143] (143.8,4) [144] (75.9,3) [76] (78.1,1) [78]};
+					\addplot[fill=hustprimary, draw=none] coordinates {(140.9,2) [\textbf{141}]};
+				\end{axis}
+			\end{tikzpicture}
+		\end{column}
+		\begin{column}{0.49\textwidth}
+			\centering\textbf{Lịch 2 pha}\\[0.2em]
+			\begin{tikzpicture}
+				\begin{axis}[xbar, scale only axis, width=3.5cm, height=3.1cm, xmin=0, xmax=170, enlarge x limits=false, ytick={1,2,3,4,5}, yticklabels={G2P (chỉ xe đứng),G2P (code tác giả),Max-Pressure,Actuated,Cố định}, ymin=0.4, ymax=5.6, bar width=8pt, bar shift=0pt,
+					axis x line=none, axis y line*=left, ytick style={draw=none}, yticklabel style={font=\footnotesize, align=right}, nodes near coords, point meta=explicit symbolic, every node near coord/.append style={font=\footnotesize, text=black, anchor=west}]
+					\addplot[fill=barbase, draw=none] coordinates {(21.6,5) [22] (20.9,4) [21] (6.1,3) [6] (6.1,1) [6]};
+					\addplot[fill=hustprimary, draw=none] coordinates {(10.5,2) [\textbf{11}]};
+				\end{axis}
+			\end{tikzpicture}
+		\end{column}
+	\end{columns}
+	\vspace{0.3em}
+	\begin{itemize}
+		\item Code tác giả đếm cả xe đang chạy: chờ gần gấp đôi Max-Pressure ở cả hai lịch.
+		\item Nếu chỉ đếm xe đang đứng, G2P gần như trùng Max-Pressure.
+		\item Lịch 2 pha giảm chờ nhiều hơn cả việc đổi thuật toán, nhưng rẽ trái phải tự nhường đường.
+	\end{itemize}
+	\nguon{Thời gian chờ trung bình (giây/xe), 40\% lưu lượng khảo sát, 3 seed. Nhóm viết lại luật G2P trên SUMO. Kết quả sơ bộ, mô phỏng chưa hiệu chỉnh.}
+\end{frame}
+
+\begin{frame}{Nút 1: G2P dồn xanh cho dòng đi thẳng}
+	\begin{columns}[T]
+		\begin{column}{0.52\textwidth}
+			\vspace{0.2em}
+			\small\begin{tabular}{@{}lrrr@{}}
+				\toprule
+				Lịch 3 pha, 40\% xe & Cố định & Max-P. & G2P \\
+				\midrule
+				Xanh rẽ trái (A, B) & 765 s & 342 s & \textbf{225 s} \\
+				Xanh nhánh C, D & 750 s & 375 s & 345 s \\
+				Xanh đi thẳng (A, B) & 640 s & 1.260 s & \textbf{1.458 s} \\
+				\midrule
+				Số lần đổi pha & 49 & 85 & 74 \\
+				Vàng và đỏ & 10,2\% & 17,6\% & 15,5\% \\
+				Chờ lâu, mốc P95 & 403 s & 385 s & \textbf{715 s} \\
+				\bottomrule
+			\end{tabular}
+		\end{column}
+		\begin{column}{0.44\textwidth}
+			\begin{itemize}
+				\item Giả thuyết: dòng đi thẳng đang chạy vẫn tính đủ áp lực, nên pha này \textbf{tự giữ xanh}.
+				\item Hướng ít xanh phải chờ rất lâu: P95 gần gấp đôi.
+				\item Max-Pressure đổi pha nhiều hơn mà vẫn tốt hơn, nên ở mức xe này mất thời gian đổi pha \textbf{chưa phải} nguyên nhân chính.
+			\end{itemize}
+		\end{column}
+	\end{columns}
+	\vspace{0.8em}
+	\nguon{G2P theo cách đếm của code tác giả. Trung bình 3 seed, mỗi lần chạy 2.400 giây. Kết quả sơ bộ.}
+\end{frame}
+
+% ============================================================ 6
+\section{Hướng cải tiến}
+
+\begin{frame}{Ý tưởng: tính lại giới hạn $\beta$ có sẵn trong G2P}
+	Công thức gốc của paper có số hạng $\beta$, tức số xe mà pha này có thể phục vụ:
+	\[ P = \min\bigl(Q_{\text{vào}},\ \beta\bigr) - Q_{\text{ra}} \]
+	\vspace{-0.6em}
+	\begin{columns}[T]
+		\begin{column}{0.47\textwidth}
+			\begin{block}{Paper}
+				$\beta$ = số xe trong tầm hiệu quả $L_{\max}$\\[0.4em]
+				Chỉ xét khoảng cách, không xét loại xe hay việc vừa đổi pha.
+			\end{block}
+		\end{column}
+		\begin{column}{0.47\textwidth}
+			\begin{alertblock}{Đề xuất}
+				$\beta = \mu_{\text{hỗn hợp}} \times \bigl(\Delta t - L_{\text{đổi pha}}\bigr)$\\[0.4em]
+				$\mu$: tốc độ thoát đo theo tỷ lệ xe\\
+				$L$: 5 giây vàng và đỏ, bằng 0 nếu giữ pha
+			\end{alertblock}
+		\end{column}
+	\end{columns}
+	\vspace{0.6em}
+	\begin{itemize}
+		\item Hai cải tiến nằm ở một chỗ, không cần tự chọn trọng số phạt.
+		\item Không kế thừa chứng minh ổn định của paper, vì công thức đã thay đổi.
+		\item Phải thắng cả cách sửa đơn giản nhất: chỉ đếm xe đang đứng.
+	\end{itemize}
+\end{frame}
+
+% ============================================================ 7
+\section{Thiết kế thực nghiệm}
+
+\begin{frame}{Thử nghiệm hai mức: nút 1 trước, cả khu sau}
+	\small\renewcommand{\arraystretch}{1.05}
+	\begin{tabular}{@{}L{2.5cm}L{4.7cm}L{6.6cm}@{}}
+		\toprule
+		& Mức 1: nút 1 & \textbf{Mức 2: cả khu, 5 nút} \\
+		\midrule
+		Câu hỏi & Công thức mới có đúng hơn không? & \textbf{Cả khu có thông hơn không, hay chỉ dồn xe sang nút khác?} \\
+		Lưu lượng & Số đếm thật & Khớp nút 1, các nút khác theo nhiều kịch bản \\
+		Thuật toán & G2P, G2P-MPLight, đề xuất & Thêm G2P-CoLight, có trao đổi giữa các nút \\
+		Thước đo chính & Thời gian chờ theo loại xe và hướng đi & Thời gian đi hết khu, số xe ra khỏi khu, kẹt lan sang nút khác \\
+		Kết luận & So được với mốc khảo sát & So tương đối giữa các thuật toán \\
+		Trạng thái & Đã có kết quả sơ bộ & \chua{} chạy \\
+		\bottomrule
+	\end{tabular}
+	\vspace{0.6em}
+
+	\textbf{Kết quả chính của đề tài là mức 2.} Mức 1 để kiểm tra thuật toán trước khi ghép nhiều nút.
+\end{frame}
+
+\begin{frame}{So với mốc mạnh và tách riêng từng cải tiến}
+	\begin{columns}[T]
+		\begin{column}{0.53\textwidth}
+			\small
+			\begin{tabular}{@{}ll@{}}
+				\toprule
+				Mô hình & Vai trò \\
+				\midrule
+				Đèn cố định & Lịch khảo sát 142 giây \\
+				Actuated & Mốc thực tế \\
+				Max-Pressure & Mốc truyền thống \\
+				SCMP & Mốc có chi phí đổi pha \\
+				MPLight & Mốc RL \\
+				G2P, G2P-MPLight & Mốc chính \\
+				G2P chỉ đếm xe đứng & Cách sửa đơn giản nhất \\
+				\textbf{Đề xuất} & \textbf{Thuật toán của nhóm} \\
+				\bottomrule
+			\end{tabular}
+		\end{column}
+		\begin{column}{0.44\textwidth}
+			\small
+			\begin{tabular}{@{}lcc@{}}
+				\toprule
+				Ablation & Xe máy & Đổi pha \\
+				\midrule
+				E1: G2P gốc & & \\
+				E2 & $\checkmark$ & \\
+				E3 & & $\checkmark$ \\
+				\textbf{E4} & $\checkmark$ & $\checkmark$ \\
+				\bottomrule
+			\end{tabular}
+			\vspace{0.9em}
+
+			Mỗi cấu hình chạy với tỷ lệ xe máy \textbf{thấp, trung bình, cao} và nhiều seed.
+		\end{column}
+	\end{columns}
+	\vspace{0.8em}
+	\textbf{Công bằng:} cùng lưu lượng, cùng giới hạn đèn, cùng số episode. Chọn tham số trên seed riêng, chỉ mở tập test một lần.
+\end{frame}
+
+\begin{frame}{Đo riêng xe máy và ô tô, không chỉ trung bình chung}
+	\begin{columns}[T]
+		\begin{column}{0.47\textwidth}
+			\begin{block}{Hiệu quả chung}
+				\begin{itemize}
+					\item Thời gian đi lại trung bình
+					\item Thời gian chờ trung bình và P95
+					\item Độ dài hàng chờ trung bình
+					\item Số xe qua nút
+				\end{itemize}
+			\end{block}
+		\end{column}
+		\begin{column}{0.47\textwidth}
+			\begin{block}{Giải thích vì sao}
+				\begin{itemize}
+					\item Số lần đổi pha
+					\item Thời gian mất do vàng và đỏ
+					\item \textbf{Thời gian chờ theo từng loại xe}
+					\item \textbf{Thời gian chờ theo từng hướng đi}
+				\end{itemize}
+			\end{block}
+		\end{column}
+	\end{columns}
+	\vspace{0.8em}
+	Nếu trung bình chung giảm nhưng một loại xe hoặc một hướng phải chờ lâu hơn hẳn, nhóm coi như \textbf{chưa giải quyết được} bài toán.
+\end{frame}
+
+\begin{frame}{Tiến độ và việc tiếp theo}
+	\begin{columns}[T]
+		\begin{column}{0.47\textwidth}
+			\textbf{Đã có}
+			\begin{itemize}
+				\item Mạng đường khu phường Cầu Giấy, 5 nút đèn
+				\item Số đếm và lịch đèn thật của nút 1
+				\item Thử sơ bộ luật G2P tại nút 1
+				\item Quy trình huấn luyện RL: IDQN trên Cologne~8 đạt 22,2 giây, paper RESCO \cite{resco} là 22,06 giây
+			\end{itemize}
+		\end{column}
+		\begin{column}{0.49\textwidth}
+			\textbf{Tiếp theo}
+			\begin{enumerate}
+				\item Sửa bề rộng làn, hiệu chỉnh tốc độ thoát xe
+				\item Chạy lại G2P trên dữ liệu của paper để chắc là cài đúng
+				\item Cài các mốc RL, chạy E1--E4 tại nút 1
+				\item Sinh lưu lượng cho cả khu, đếm thêm nếu được
+				\item Chạy cả khu 5 nút, nhiều seed, và làm demo
+			\end{enumerate}
+		\end{column}
+	\end{columns}
+	\vspace{0.6em}
+	\nguon{IDQN: trung vị 10 episode cuối, 1 seed.}
+\end{frame}
+
+\begin{frame}{Tài liệu tham khảo}
+	\scriptsize
+	\begin{thebibliography}{9}
+		\bibitem{g2p} X.-C. Liao, Y. Mei, M. Zhang, X.-L. Chen. Generalized Phase Pressure Control Enhanced Reinforcement Learning for Traffic Signal Control. arXiv:2503.20205, 2025.
+		\bibitem{huce} N. V. Bích và cộng sự. Research on traffic organisation to prohibit left turn at signalised intersections in Hanoi. \emph{JSTCE -- HUCE} 19(2), 2025.
+		\bibitem{mp} P. Varaiya. Max pressure control of a network of signalized intersections. \emph{Transportation Research Part C} 36, 2013.
+		\bibitem{presslight} H. Wei và cộng sự. PressLight: Learning Max Pressure Control to Coordinate Traffic Signals in Arterial Network. \emph{KDD}, 2019.
+		\bibitem{mplight} C. Chen và cộng sự. Toward A Thousand Lights: Decentralized Deep Reinforcement Learning for Large-Scale Traffic Signal Control. \emph{AAAI}, 2020.
+		\bibitem{scmp} X. Wang, Y. Yin, Y. Feng, H. X. Liu. Learning the max pressure control for urban traffic networks considering the phase switching loss. \emph{Transportation Research Part C} 140, 2022.
+		\bibitem{ludhiana} A. Agarwal và cộng sự. Dynamic traffic signal control for heterogeneous traffic conditions using Max Pressure and Reinforcement Learning. \emph{Expert Systems with Applications} 254, 2024.
+		\bibitem{resco} J. Ault, G. Sharon. Reinforcement Learning Benchmarks for Traffic Signal Control. \emph{NeurIPS Datasets and Benchmarks}, 2021.
+	\end{thebibliography}
+\end{frame}
+
+\hidePageNumber
+\hustthankyou
+\end{document}

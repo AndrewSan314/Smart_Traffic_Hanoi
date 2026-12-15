@@ -1,0 +1,44 @@
+{
+  "source_id": "HUCE-2025-19-2-01",
+  "source_url": "https://stce.huce.edu.vn/index.php/en/article/view/3315",
+  "download_url": "https://stce.huce.edu.vn/index.php/en/article/download/3315/1586/",
+  "citation": "Bich, N. V., Son, N. N., Thai, P. Q., Minh, N. V., & Tam, V. M. (2025). Research on traffic organisation to prohibit left turn at signalised intersections in Hanoi. JSTCE-HUCE 19(2), 1–17. DOI: 10.31814/stce.huce2025-19(2)-01. Copyright HUCE 2025.",
+  "license": "CC-BY-NC-ND-4.0 (article); factual table transcription for noncommercial academic audit with attribution",
+  "published_at": "2025-06-25",
+  "survey_date": null,
+  "time_window": null,
+  "geo_scope": "Trần Thái Tông – Duy Tân / Thái Thanh study junction",
+  "units": "vehicle/h, explicitly stated in Table 2; not PCU",
+  "vehicle_types": ["motorcycle", "car", "truck", "coach", "bicycle"],
+  "turning_movement_definition": "Table 2, printed/PDF page 5; M8 is LEFT and M9 is STRAIGHT",
+  "is_observed": true,
+  "observation_type": "published_survey",
+  "approach_totals": {"A": 9116, "C": 4196, "B": 7640, "D": 2488},
+  "approaches": {
+    "A": {"name": "Trần Thái Tông from Tôn Thất Thuyết", "lanes": 3, "widths_m": [3.5, 3.5, 3.5]},
+    "B": {"name": "Trần Thái Tông from Nguyễn Phong Sắc", "lanes": 3, "widths_m": [3.5, 3.5, 3.5]},
+    "C": {"name": "Thái Thanh", "lanes": 2, "widths_m": [3.5, 3.5]},
+    "D": {"name": "Duy Tân", "lanes": 2, "widths_m": [3.5, 3.5]}
+  },
+  "published_signal": {
+    "cycle_sec": 142,
+    "green_sec": [45, 45, 40],
+    "movement_groups": [["M3", "M8"], ["M5", "M6", "M11", "M12"], ["M2", "M9"]],
+    "uncontrolled_right_turns": ["M1", "M4", "M7", "M10"],
+    "clearance_allocation_sec": null,
+    "legal_sumo_action_set": null
+  },
+  "assumptions": [],
+  "notes": [
+    "Total column is merged by INCOMING APPROACH, not per movement.",
+    "All five classes are preserved; omitting truck/coach/bicycle needs explicit scope approval.",
+    "Publication date is not survey date; hourly rates do not reveal the actual collection window.",
+    "142 - (45+45+40) = 12 sec unallocated clearance. Do not assume 4 sec per phase.",
+    "Phase 2 includes opposing through/left movements. Yielding, permissive/protected status and conflict matrix require review.",
+    "Table 3 contains VISSIM simulation output, not replacement observed arrival demand.",
+    "The 2025 source does not validate 2026 geometry, current signal timing or motorcycle calibration."
+  ],
+  "second_reviewer": null,
+  "reviewed_at": null,
+  "review_status": "pending"
+}
