@@ -2,3 +2,15 @@
 *.png binary
 *.pdf binary
 network/*.net.xml linguist-generated=true
+# kết quả ghi kèm SHA-256 của các tệp này, không được đổi ký tự xuống dòng
+*.net.xml -text
+*.rou.xml -text
+experiments/cau-giay-v2/*.json -text
+data/review/*.csv -text
+configs/*.json -text
+district_traffic/*.py -text
+cau_giay_bench/*.py -text
+cau_giay_v2/*.py -text
+*.pt binary
+demo/phat-lai/*.html -text linguist-generated=true
+experiments/**/*.net.xml linguist-generated=true

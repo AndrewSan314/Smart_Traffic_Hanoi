@@ -1,0 +1,6 @@
+<configuration>
+  <input><net-file value="khu-rong.net.xml"/><route-files value="xe-11.rou.xml"/></input>
+  <time><step-length value="0.5"/><end value="1800"/></time>
+  <processing><lateral-resolution value="0.8"/><ignore-junction-blocker value="10"/><time-to-teleport value="300"/><time-to-impatience value="60"/><collision.action value="warn"/></processing>
+  <gui_only><gui-settings-file value="xem.view.xml"/></gui_only>
+</configuration>

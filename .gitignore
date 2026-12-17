@@ -13,3 +13,12 @@ slides/*.snm
 slides/*.toc
 slides/*.vrb
 results/thu*.jsonl
+# tạo lại được khi chạy
+experiments/khu-rong/xe-*.rou.xml
+experiments/khu-rong/ra/
+experiments/khu-rong/hoc/**/tiep.pt
+experiments/nut1-lan/moi/
+experiments/nut1-lan/input/
+experiments/nut1-lan/runs/
+experiments/nut1-lan/*.net.xml
+demo/phat-lai/*.json

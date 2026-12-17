@@ -5,10 +5,14 @@ description = "Điều khiển đèn giao thông cho dòng xe máy Hà Nội, th
 requires-python = ">=3.12,<3.13"
 dependencies = [
   "eclipse-sumo==1.28.0",
+  "libsumo==1.28.0",
   "sumolib==1.28.0",
   "traci==1.28.0",
   "matplotlib==3.10.8",
 ]
+
+[project.optional-dependencies]
+hoc = ["torch==2.11.0"]
 
 [dependency-groups]
 dev = ["pytest==9.1.1"]

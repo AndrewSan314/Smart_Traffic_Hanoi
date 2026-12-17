@@ -1,0 +1,55 @@
+<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>__TITLE__</title>
+<style>
+:root{--bg:#ffffff;--panel:#ffffff;--line:#cfd5dc;--ink:#1d242c;--soft:#55606c;--stand:#d9480f;--move:#005a8c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Segoe UI",system-ui,sans-serif;height:100vh;display:flex;flex-direction:column}
+header{padding:12px 20px;background:#be1e2d;border-bottom:3px solid #e0a526;color:#fff;margin-bottom:8px}h1{font-size:21px;font-weight:600;margin:0}header p{margin:2px 0 0;color:#fff}
+main{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:6px 20px;min-height:0}
+section{background:var(--panel);border:1px solid var(--line);border-radius:8px;display:flex;flex-direction:column;min-width:0;min-height:0}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;padding:10px 14px}.top h2{font-size:18px;font-weight:600;margin:0}.top small{color:var(--soft);display:block}
+.num{text-align:right;font-variant-numeric:tabular-nums}.num b{font-size:32px;line-height:1;color:var(--stand);font-weight:600}
+canvas{display:block;width:100%;min-height:0}.map{flex:1;cursor:grab;touch-action:none}.map:active{cursor:grabbing}
+footer{padding:8px 20px 14px}.bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+button,select{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:8px 14px;font:inherit;cursor:pointer}button:hover,select:hover{border-color:var(--soft)}:focus-visible{outline:2px solid var(--move);outline-offset:2px}
+#play{min-width:92px}input[type=range]{flex:1;min-width:160px;accent-color:var(--move)}#clock{font-variant-numeric:tabular-nums;min-width:108px}
+#line{height:84px;margin-top:8px}.key{color:var(--soft);display:flex;gap:18px;flex-wrap:wrap;margin-top:6px;font-size:14px}.key i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px}
+@media(max-width:800px){body{height:auto}main{grid-template-columns:1fr}.map{height:56vh;flex:none}}
+</style></head><body>
+<header><h1>__TITLE__</h1><p>__NOTE__</p></header>
+<main><section><div class="top"><h2 id="n0"></h2><div class="num"><b id="h0">0</b><small>xe đang đứng chờ</small></div></div><canvas class="map" id="c0"></canvas></section>
+<section><div class="top"><h2 id="n1"></h2><div class="num"><b id="h1">0</b><small>xe đang đứng chờ</small></div></div><canvas class="map" id="c1"></canvas></section></main>
+<footer><div class="bar"><button id="play">Phát</button><input type="range" id="seek" min="0" value="0" aria-label="Thời điểm"><span id="clock"></span>
+<label>Tốc độ <select id="speed"><option>5</option><option selected>10</option><option>20</option><option>40</option></select></label><button id="fit">Xem toàn cảnh</button></div>
+<canvas id="line" aria-label="Số xe đứng chờ theo thời gian"></canvas>
+<div class="key"><span><i style="background:var(--stand)"></i>Xe đang đứng</span><span><i style="background:var(--move)"></i>Xe đang chạy</span><span>Vạch xanh, vàng, đỏ là đèn ở từng làn</span><span>Lăn chuột để phóng to, kéo để di chuyển, hai bên luôn cùng góc nhìn</span></div></footer>
+<script>
+const ROADS=/*ROADS*/,STOPS=/*STOPS*/,S=[/*A*/,/*B*/],NAMES=/*NAMES*/;
+const $=i=>document.getElementById(i),SIZE=[[2,.8],[4.4,1.8],[7.5,2.3],[11,2.5],[1.8,.6]];
+let t=0,run=false,last=0,view=null,base;
+async function unpack(s){const r=new Response(new Blob([Uint8Array.from(atob(s.tracks),c=>c.charCodeAt(0))]).stream().pipeThrough(new DecompressionStream('gzip')));const d=new DataView(await r.arrayBuffer());s.cars=[];let o=0;
+ while(o<d.byteLength){const k=d.getUint8(o),f=d.getUint16(o+1,true),n=d.getUint16(o+3,true);s.cars.push([k,f,n,o+5]);o+=5+6*n}s.d=d;s.byStart=s.cars}
+const all=ROADS.flatMap(r=>r[1].reduce((a,v,i)=>(i%2?a[a.length-1].push(v):a.push([v]),a),[]));
+const X=all.map(p=>p[0]),Y=all.map(p=>p[1]);let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;X.forEach(v=>{x0=Math.min(x0,v);x1=Math.max(x1,v)});Y.forEach(v=>{y0=Math.min(y0,v);y1=Math.max(y1,v)});
+if(S[0].scene!=='nut1'){const q=Object.keys(S[0].lights).flatMap(k=>STOPS[k].map(s=>s[0]));x0=Math.min(...q.map(a=>a[0]))-120;x1=Math.max(...q.map(a=>a[0]))+160;y0=Math.min(...q.map(a=>a[1]))-190;y1=Math.max(...q.map(a=>a[1]))+120}
+const FOCUS=S[0].scene==='nut1'?(()=>{let a=[0,0,0];STOPS[Object.keys(S[0].lights)[0]].forEach(s=>{a[0]+=s[0][0];a[1]+=s[0][1];a[2]++});return[a[0]/a[2],a[1]/a[2],105]})():null;
+function home(){const c=$('c0'),w=c.clientWidth,h=c.clientHeight;view=FOCUS?{x:FOCUS[0],y:FOCUS[1],z:Math.min(w,h)/2/FOCUS[2]}:{x:(x0+x1)/2,y:(y0+y1)/2,z:Math.min(w/(x1-x0),h/(y1-y0))*.96}}
+function size(c){const r=devicePixelRatio||1,w=Math.round(c.clientWidth*r),h=Math.round(c.clientHeight*r);if(c.width!==w||c.height!==h){c.width=w;c.height=h}return r}
+const COL={G:'#1f9d48',g:'#1f9d48',y:'#d9a400',r:'#b3121f'};
+function paint(i){const c=$('c'+i),r=size(c),g=c.getContext('2d'),s=S[i],z=view.z*r;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,c.width,c.height);g.setTransform(z,0,0,-z,c.width/2-view.x*z,c.height/2+view.y*z);
+ g.lineCap='round';g.lineJoin='round';g.strokeStyle='#dfe4e9';for(const [w,p] of ROADS){g.lineWidth=Math.max(w,.9/view.z);g.beginPath();g.moveTo(p[0],p[1]);for(let k=2;k<p.length;k+=2)g.lineTo(p[k],p[k+1]);g.stroke()}
+ const now=t;g.lineCap='butt';for(const k in STOPS){const L=s.lights[k];if(!L)continue;let a=0,b=L.length-1;while(a<b){const m=a+b+1>>1;L[m][0]<=now?a=m:b=m-1}const st=L[a][1];for(const [q,ix] of STOPS[k]){const z0=ix.map(j=>st[j]);const v=z0.includes('G')||z0.includes('g')?'G':z0.includes('y')?'y':'r';g.strokeStyle=COL[v];g.lineWidth=Math.max(1.2,(view.z<1.6?4:2.2)/view.z);g.beginPath();g.moveTo(q[0],q[1]);g.lineTo(q[2],q[3]);g.stroke()}}
+ const f=t/s.step,f0=Math.floor(f),u=f-f0,d=s.d,k=1/s.scale,dot=view.z<1.6;
+ for(const [kind,a,n,o] of s.cars){const j=f0-a;if(j<0||j>=n)continue;const p=o+j*6,e=j+1<n?p+6:p,x=(d.getUint16(p,true)*(1-u)+d.getUint16(e,true)*u)*k,y=(d.getUint16(p+2,true)*(1-u)+d.getUint16(e+2,true)*u)*k;g.fillStyle=d.getUint8(p+5)?'#e8590c':'#0a6fa8';
+  if(dot){const m=(kind?2.1:1.5)/view.z;g.fillRect(x-m/2*1.2,y-m/2*1.2,m*1.2,m*1.2)}else{const h=(90-d.getUint8(p+4)*2)*Math.PI/180,[l,w]=SIZE[kind];g.save();g.translate(x,y);g.rotate(h);g.fillRect(-l,-w/2,l,w);g.restore()}}
+ $('h'+i).textContent=s.halted[Math.min(f0,s.halted.length-1)].toLocaleString('vi')}
+function chart(){const c=$('line'),r=size(c),g=c.getContext('2d'),w=c.clientWidth,h=c.clientHeight;g.setTransform(r,0,0,r,0,0);g.clearRect(0,0,w,h);const m=Math.max(...S[0].halted,...S[1].halted)*1.08,E=S[0].end,px=8,py=16;
+ g.font='13px Segoe UI,system-ui';S.forEach((s,i)=>{g.strokeStyle=i?'#0a6fa8':'#8a94a0';g.lineWidth=2;g.beginPath();s.halted.forEach((v,j)=>{const x=px+j*s.step/E*(w-2*px),y=h-2-v/m*(h-py);j?g.lineTo(x,y):g.moveTo(x,y)});g.stroke();g.fillStyle=i?'#0a6fa8':'#8a94a0';g.textAlign='right';g.fillText(NAMES[i],w-px,13+i*17)});
+ g.textAlign='left';g.fillStyle='#55606c';g.fillText('Số xe đang đứng chờ',px,13);const x=px+t/E*(w-2*px);g.strokeStyle='#1d242c';g.lineWidth=1;g.beginPath();g.moveTo(x,0);g.lineTo(x,h);g.stroke()}
+function draw(){if(!view)return;paint(0);paint(1);chart();$('seek').value=t;$('clock').textContent=`${Math.floor(t/60)} phút ${String(Math.floor(t%60)).padStart(2,'0')} giây`}
+function loop(n){if(!run)return;t=Math.min(S[0].end-S[0].step-.01,t+Math.max(0,n-last)/1000*+$('speed').value);last=n;draw();if(t>=S[0].end-S[0].step-.02){run=false;$('play').textContent='Phát lại';return}requestAnimationFrame(loop)}
+function toggle(){if(!run&&t>=S[0].end-S[0].step-.02)t=0;run=!run;$('play').textContent=run?'Dừng':'Phát';if(run){last=performance.now();requestAnimationFrame(loop)}}
+$('play').onclick=toggle;$('seek').oninput=e=>{t=+e.target.value;draw()};$('fit').onclick=()=>{if(FOCUS&&$('fit').dataset.w!=='1'){view={x:(x0+x1)/2,y:(y0+y1)/2,z:Math.min($('c0').clientWidth/(x1-x0),$('c0').clientHeight/(y1-y0))*.96};$('fit').dataset.w='1';$('fit').textContent='Về nút 1'}else{home();$('fit').dataset.w='';$('fit').textContent=FOCUS?'Xem toàn cảnh':'Xem toàn cảnh'}draw()};
+for(const i of [0,1]){const c=$('c'+i);c.addEventListener('wheel',e=>{e.preventDefault();const b=c.getBoundingClientRect(),q=Math.exp(-e.deltaY*.0015),mx=e.clientX-b.left-b.width/2,my=-(e.clientY-b.top-b.height/2),nz=Math.min(30,Math.max(.05,view.z*q));view.x+=mx/view.z-mx/nz;view.y+=my/view.z-my/nz;view.z=nz;draw()},{passive:false});
+ c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);c.p=[e.clientX,e.clientY]};c.onpointermove=e=>{if(!c.p)return;view.x-=(e.clientX-c.p[0])/view.z;view.y+=(e.clientY-c.p[1])/view.z;c.p=[e.clientX,e.clientY];draw()};c.onpointerup=c.onpointercancel=()=>c.p=null}
+addEventListener('keydown',e=>{if(e.code==='Space'&&!/BUTTON|SELECT/.test(e.target.tagName)){e.preventDefault();toggle()}});addEventListener('resize',draw);
+Promise.all(S.map(unpack)).then(()=>{S.forEach((s,i)=>$('n'+i).innerHTML=`${NAMES[i]}<small>chờ trung bình ${s.wait.toFixed(1).replace('.',',')} giây mỗi xe</small>`);$('seek').max=S[0].end-S[0].step;home();const h=/t=(\d+)/.exec(location.hash);if(h)t=+h[1];draw()});
+</script></body></html>

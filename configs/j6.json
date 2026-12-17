@@ -1,0 +1,157 @@
+{
+  "schema_version": 1,
+  "name": "j6-truong-cong-giai-hoang-quan-chi",
+  "junction": {
+    "osm_node": "7543174099",
+    "lat": 21.0260393,
+    "lon": 105.7911298,
+    "identification": "Inferred: Fig. 4a of GEOMATE 2025 shows an X junction on Truong Cong Giai with Duong Dinh Nghe parallel to the east; the only OSM X junction on Truong Cong Giai matching that layout is the crossing with Hoang Quan Chi. Needs confirmation by a site visit or the authors.",
+    "approaches": {
+      "A": {
+        "street": "Hoàng Quán Chi (phía tây nam)",
+        "bearing_deg": 232
+      },
+      "B": {
+        "street": "Trương Công Giai (phía tây bắc)",
+        "bearing_deg": 313
+      },
+      "C": {
+        "street": "Hoàng Quán Chi (phía đông bắc)",
+        "bearing_deg": 52
+      },
+      "D": {
+        "street": "Trương Công Giai (phía đông nam)",
+        "bearing_deg": 136
+      }
+    },
+    "arm_length_m": 250,
+    "lanes_per_direction": 2,
+    "lane_width_m": 3.5,
+    "speed_limit_mps": 11.11
+  },
+  "counts_csv": "data/review/geomate_j6_table1.csv",
+  "periods": {
+    "am": "07:00-08:00",
+    "pm": "17:00-18:00"
+  },
+  "class_map": {
+    "bicycle": "bicycle",
+    "motorbike": "motorcycle",
+    "car_taxi": "car",
+    "truck_2axle": "truck",
+    "truck_3axle": "truck",
+    "bus": "coach",
+    "container": "truck"
+  },
+  "turn_split_assumption": {
+    "straight": 0.6,
+    "left": 0.2,
+    "right": 0.2
+  },
+  "turn_split_sensitivity": {
+    "straight_heavy": {
+      "straight": 0.7,
+      "left": 0.15,
+      "right": 0.15
+    },
+    "turn_heavy": {
+      "straight": 0.5,
+      "left": 0.25,
+      "right": 0.25
+    }
+  },
+  "simulation": {
+    "demand_seconds": 3600,
+    "drain_seconds": 600,
+    "step_length": 0.5,
+    "lateral_resolution": 0.8,
+    "ignore_junction_blocker_s": 10
+  },
+  "signal": {
+    "min_green": 10,
+    "max_green": 60,
+    "yellow": 3,
+    "all_red": 2,
+    "decision_interval": 5,
+    "fixed_equal_green": 35,
+    "webster_saturation_pcu_per_lane_h": 1800,
+    "pcu": {
+      "motorcycle": 0.3,
+      "bicycle": 0.3,
+      "car": 1.0,
+      "truck": 2.0,
+      "coach": 2.5
+    }
+  },
+  "controllers": [
+    "fixed_equal",
+    "fixed_webster",
+    "actuated",
+    "max_pressure",
+    "dqn"
+  ],
+  "dqn": {
+    "train_seeds": [
+      101,
+      102,
+      103,
+      104,
+      105,
+      106,
+      107,
+      108,
+      109,
+      110,
+      111,
+      112
+    ],
+    "episodes": 40,
+    "episode_demand_seconds": 900,
+    "hidden": 64,
+    "gamma": 0.95,
+    "learning_rate": 0.001,
+    "batch_size": 64,
+    "buffer": 20000,
+    "target_sync": 200,
+    "epsilon_start": 1.0,
+    "epsilon_end": 0.05,
+    "torch_seed": 7
+  },
+  "validation_seeds": [
+    201,
+    202,
+    203
+  ],
+  "test_seeds": [
+    301,
+    302,
+    303,
+    304,
+    305,
+    306,
+    307,
+    308,
+    309,
+    310
+  ],
+  "scales": [
+    1.0,
+    1.15
+  ],
+  "scope": "Single junction. Approach volumes and class mix observed (GEOMATE 2025 Table 1); turning splits, lane count and signal program assumed. Not field-validated.",
+  "vehicle_overrides": {
+    "motorcycle": {
+      "tau": 0.6,
+      "minGap": 0.3,
+      "minGapLat": 0.3,
+      "latAlignment": "arbitrary",
+      "impatience": 0.6,
+      "jmTimegapMinor": 0.5
+    },
+    "car": {
+      "impatience": 0.4,
+      "jmTimegapMinor": 0.8
+    }
+  },
+  "calibration_note": "Motorcycle tau/minGap/minGapLat chosen so the stop-line saturation flow of a queued pure-motorcycle approach is ~9,400 per 3.5 m lane per green hour (field reference ~11,300, i.e. model is 17% low). impatience/jmTimegapMinor model small accepted gaps of Hanoi riders at permissive turns. ignore_junction_blocker_s relieves deadlocks inside the junction box (no teleport, no deletion); without it identical demand gave 4%-99% completion depending on controller."
+}

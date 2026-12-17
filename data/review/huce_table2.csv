@@ -1,0 +1,13 @@
+movement_id,in_approach,out_approach,turn,motorcycle,car,truck,coach,bicycle,rate_unit,observation_type,source_page,quality_flag
+M1,A,C,right,2364,324,32,0,16,vehicle/h,published_survey,5,pending_second_review
+M2,A,B,straight,4588,604,12,4,20,vehicle/h,published_survey,5,pending_second_review
+M3,A,D,left,1016,132,0,4,0,vehicle/h,published_survey,5,pending_second_review
+M4,C,B,right,444,60,4,4,0,vehicle/h,published_survey,5,pending_second_review
+M5,C,D,straight,1792,156,0,4,0,vehicle/h,published_survey,5,pending_second_review
+M6,C,A,left,1432,288,0,12,0,vehicle/h,published_survey,5,pending_second_review
+M7,B,D,right,2136,272,8,0,0,vehicle/h,published_survey,5,pending_second_review
+M8,B,C,left,448,60,4,0,0,vehicle/h,published_survey,5,pending_second_review
+M9,B,A,straight,4012,680,4,16,0,vehicle/h,published_survey,5,pending_second_review
+M10,D,A,right,712,124,0,4,0,vehicle/h,published_survey,5,pending_second_review
+M11,D,C,straight,980,184,0,0,0,vehicle/h,published_survey,5,pending_second_review
+M12,D,B,left,320,160,4,0,0,vehicle/h,published_survey,5,pending_second_review

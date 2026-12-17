@@ -3,6 +3,7 @@
 | File | Nội dung | Nguồn | Loại |
 |---|---|---|---|
 | `junction1_counts.csv` | Số xe/giờ của 12 hướng, 5 loại xe tại nút 1 | Bảng 2, trang 5 của [Bích và cộng sự, HUCE 19(2), 2025](https://stce.huce.edu.vn/index.php/en/article/view/3315) | Đo thật |
+| `review/huce_table2.csv` | Cùng bảng với `junction1_counts.csv`, để ở đường dẫn mà code trong `experiments/` đọc | Như trên | Đo thật |
 | `junction1_source.json` | Trích dẫn, số làn, lịch đèn, lưu ý về nguồn | Cùng bài báo, trang 5 | Đo thật |
 | `osm_signals.json` | Vị trí đèn tín hiệu trong và sát khu thử nghiệm | OpenStreetMap, 13/12/2026 | Cộng đồng vẽ |
 | `signal_review.csv` | Kết quả duyệt từng nút có đèn hay không | Đối chiếu OSM và Street View | Nhóm kiểm tra |

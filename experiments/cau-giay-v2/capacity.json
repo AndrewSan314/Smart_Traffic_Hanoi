@@ -1,0 +1,106 @@
+{
+  "counts": {
+    "blocked": 4564,
+    "idle": 376,
+    "moving": 8818
+  },
+  "curve": [
+    {
+      "bin": 0,
+      "mu": 0.8549295774647887,
+      "n": 994,
+      "share": 0.5795849815977474
+    },
+    {
+      "bin": 1,
+      "mu": 0.9447167755991286,
+      "n": 1836,
+      "share": 0.702956202174086
+    },
+    {
+      "bin": 2,
+      "mu": 1.121058201058201,
+      "n": 2835,
+      "share": 0.802272333274398
+    },
+    {
+      "bin": 3,
+      "mu": 1.4541625534715368,
+      "n": 3039,
+      "share": 0.8927588119533951
+    },
+    {
+      "bin": 4,
+      "mu": 1.7710526315789474,
+      "n": 114,
+      "share": 0.9653743000469348
+    }
+  ],
+  "files": {
+    "runs/train/base/p3/fixed/1101/result.json": "4e7917682b09750b9a0fe59c56b2d994c2e7a60b737a02e701522a2feff55ecd",
+    "runs/train/base/p3/fixed/1102/result.json": "bd6b0fadcc2786012e33cd5321e48f299770328e135150faf3694dff935b0f15",
+    "runs/train/base/p3/fixed/1103/result.json": "4429a29dd17e1272307b905f2733bbb4fc51a9c5770db07c7ed5f5c35f2424c1",
+    "runs/train/base/p3/fixed/1104/result.json": "1fa179c840819661806fdced97225433757ddccf1dff2918035a3f799d2090ce",
+    "runs/train/base/p3/fixed/1105/result.json": "8c40f3fb7475380e83af04206154b6a18b722eebd1c8271324d94a479c84f796",
+    "runs/train/base/p3/fixed/1106/result.json": "2405e64fb2e72791612250b00b01458b2ec28cee4a853eac6fd193f9fca1fa08",
+    "runs/train/base/p3/fixed/1107/result.json": "2010912b4376bd5e85d9e6ecb70f30dee8e6f2c4204d58f3c3403b1ba5b6ef17",
+    "runs/train/base/p3/fixed/1108/result.json": "0784f8028627671edf7c1328a72e598859a07ff1a235c797ed64585cd19cc0ff",
+    "runs/train/base/p3/fixed/1109/result.json": "605cb11a04961a8795feeb89667a823793328c762a00333830a354bd40364fa5",
+    "runs/train/base/p3/fixed/1110/result.json": "a1dd6ab4fd126c66475446b9800210b3770346d8564f2d1999ae6bf3a192b2cb",
+    "runs/train/base/p3/fixed/1111/result.json": "fee7a677790360274e8692bb099907181b8ae0ebc1967a86d0dc7e83e5a46e41",
+    "runs/train/base/p3/fixed/1112/result.json": "029d49d1f8263d731d956eda9e6710a9e6897a67c381d3ded9a0d898cd5e042f",
+    "runs/train/mix70/p3/fixed/1101/result.json": "45db7ea1b89bef46cbccacbf845e37d7580a75b3714b496eb2d31a1a92aa6d59",
+    "runs/train/mix70/p3/fixed/1102/result.json": "5718a1d6f6255fcc2779f300079d1e58b6544735b84b23776b2b771aa7ae0a55",
+    "runs/train/mix70/p3/fixed/1103/result.json": "e6735ab85f8df96b51287e56673acdf0a5e85896733b56cc2a4838c337341d76",
+    "runs/train/mix70/p3/fixed/1104/result.json": "9fbd0705e9acc61e748950897a76608a2fcb9fa5a0ff79072f7b81ccb054373c",
+    "runs/train/mix70/p3/fixed/1105/result.json": "7ce0fdf879b87846679f3f0d2950e1c9cff46a1eade09360def70f15ac71723d",
+    "runs/train/mix70/p3/fixed/1106/result.json": "b0545a523f796fc047a9330600a921ee308900a570799e45b2fb8683a2b0a854",
+    "runs/train/mix70/p3/fixed/1107/result.json": "7865a7dd07e9bb9ab1e10e3914d9a0dfd98207dcd95ca41065545f75e865c62a",
+    "runs/train/mix70/p3/fixed/1108/result.json": "76d4c39c2347a10338bcf5cf53c2f899a9be97aa5598b1cafa1b63c35e9669ac",
+    "runs/train/mix70/p3/fixed/1109/result.json": "8ea6763462b181676f32608b7266de14c69e2b978b4c6cb0b81fe936e7bd054b",
+    "runs/train/mix70/p3/fixed/1110/result.json": "ed7f728a61b752ac6b13b856c7b8c1bcc171fe41384e79679a0e77642e93bec0",
+    "runs/train/mix70/p3/fixed/1111/result.json": "337d6e9747c22683a12b127c117effdc1098f38d2fa3aafd2aa1833d10270622",
+    "runs/train/mix70/p3/fixed/1112/result.json": "f47edb35b488eb9bb9d73b24d20cdefb26b970013a78647dce7c9bc8060904c5",
+    "runs/train/mix80/p3/fixed/1101/result.json": "f3f4ee24508f766aa2c20cbfc89e825676917d03191b4740b4fc2a3c330dc14d",
+    "runs/train/mix80/p3/fixed/1102/result.json": "f964ec0ea420b60d0e42b0364d6454ae7f3c9ce6457b05586e8de35d70f706ab",
+    "runs/train/mix80/p3/fixed/1103/result.json": "3cd6654b5092848ca7d7bac978c223b8e4338abb3f24c6d8c546efc96e2bcc45",
+    "runs/train/mix80/p3/fixed/1104/result.json": "0f5c9697450dda8edcbc1c2692851dbedb0f0826d09021502a81e5fdc533cdb2",
+    "runs/train/mix80/p3/fixed/1105/result.json": "b59c92249e4b11eb89fffd270282fc364e1eb36970207a5bbe51fe852559737a",
+    "runs/train/mix80/p3/fixed/1106/result.json": "19161dfc3f6805438c128349952a45bfef27587772dbf00e4d873f0a611ab407",
+    "runs/train/mix80/p3/fixed/1107/result.json": "2a12ecdb7aee1ef1ab744a82e3583c001752e8b000ca044164caac9bbf7689c0",
+    "runs/train/mix80/p3/fixed/1108/result.json": "f39fec694eb7621171516939e564346d60b650300137ac97bbc10d483ad33afc",
+    "runs/train/mix80/p3/fixed/1109/result.json": "10c99fbd38af3feea70a72b5d9175d7856aaec12757ff80e0210905ccb908ed3",
+    "runs/train/mix80/p3/fixed/1110/result.json": "2b89f42a0989b70f210ce6529181987cd03f5774b04f12fdd5f421c23f902bce",
+    "runs/train/mix80/p3/fixed/1111/result.json": "1d09b2334a43f6d3642431556b64618e61bad5c218d3379c799bc9520263fc0f",
+    "runs/train/mix80/p3/fixed/1112/result.json": "1e79f67ad0d20fcd76771f8f54fc0c7d9e6dd841142e3edab38fb3cda9070147",
+    "runs/train/mix90/p3/fixed/1101/result.json": "79e7b37719fcb73065451cbd2e71cb72cfdef8abc0ceccb6b6f1fdfc289a33a6",
+    "runs/train/mix90/p3/fixed/1102/result.json": "4ba1d245187e800bd8c82390dc5c87dc51be52f1a4c48c8532c85092635c74d3",
+    "runs/train/mix90/p3/fixed/1103/result.json": "e87a68f01b27334c0811fc3881e9ae9a77e6bb901c9585a221faf2843ef76213",
+    "runs/train/mix90/p3/fixed/1104/result.json": "04e8883479e9eeccd58f3987ea6e7959598865751166e2ff389cdd11abbf8140",
+    "runs/train/mix90/p3/fixed/1105/result.json": "2f8c4cef9902b26894e7c9668cad4d9ff78ab9d0bb9613d50b8a4ec5cc6cb313",
+    "runs/train/mix90/p3/fixed/1106/result.json": "564b06abf087b0a7830106f71b72eba56daa489c4ac2bcb1d7816d376f318325",
+    "runs/train/mix90/p3/fixed/1107/result.json": "eca61e6ff23f9218fb6d0e903a007c2260be050e126266588c10164bab52278a",
+    "runs/train/mix90/p3/fixed/1108/result.json": "b5f847be9dc94c811d982975d96f8dec7488fa1e7821a83eba4971367e90c373",
+    "runs/train/mix90/p3/fixed/1109/result.json": "35ca57ff070da8f15dd8d3630da9d290d8127be0a51857756562c6f6498ee65f",
+    "runs/train/mix90/p3/fixed/1110/result.json": "46ba061398ae3164eb9af30ffc7e9d510c4262efb15146def6aa72c9421bc984",
+    "runs/train/mix90/p3/fixed/1111/result.json": "493b1b34f24e6350e9cacd48e2817944d761946c654bc63e6a980939f1db9ece",
+    "runs/train/mix90/p3/fixed/1112/result.json": "c1a36c63dd994e4822949ca98be4e407a1cf98f4d78304c7435925aff17f32be"
+  },
+  "pooled": 1.1775459287820367,
+  "seeds": [
+    1101,
+    1102,
+    1103,
+    1104,
+    1105,
+    1106,
+    1107,
+    1108,
+    1109,
+    1110,
+    1111,
+    1112
+  ],
+  "simulation": "b897d128109d5ea390a4e3ebd29525207207736b863c8e2a402c5e923334edb7",
+  "windows": "414b029f54838c02d424cc0e137ccd5b296da28ee06c90d4f80580c1aa69bc2f"
+}
