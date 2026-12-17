@@ -83,7 +83,7 @@ demo/phat-lai/           Demo phát lại và code dựng demo
 data/                    Số đếm, lịch đèn, vị trí đèn và nguồn của từng tệp
 docs/                    Thiết kế thí nghiệm, kiểm tra quy trình học
 tests/                   Kiểm tra dữ liệu, luật và số liệu
-simulation/, network/, results/, slides/   Bản thử đầu ngày 16/12 trên 5 nút, đã được thay bằng phần trên
+simulation/, network/, results/   Bản thử đầu ngày 16/12 trên 5 nút, đã được thay bằng phần trên
 ```
 
 ## Nguồn sử dụng
