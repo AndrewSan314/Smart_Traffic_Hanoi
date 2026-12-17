@@ -46,3 +46,13 @@ def test_17_junction_second_and_third_rounds():
     bang.S = range(31, 51)
     gap, low, high, wins = bang.gap(bang.load(), "rl-p3-lien+120", "fixed", wait)
     assert (round(gap, 1), round(low, 1), round(high, 1), wins) == (-62.5, -67.6, -57.3, 20)
+
+
+def test_p4_confirmation_at_junction_1():
+    spec = importlib.util.spec_from_file_location("ket_qua_p4", ROOT / "experiments/nut1-lan/ket_qua_p4.py")
+    p4 = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(p4)
+    rows = {r[1]: r for r in p4.table("base~s90", p4.S, "p3-15")}
+    assert [round(rows[m][0], 1) for m in (p4.P4, "p3-15", "mp", "g2p", "webster")] == [36.6, 40.4, 47.0, 57.2, 72.2]
+    gap, low, high, wins = rows[p4.P4][7:]
+    assert (round(gap, 1), round(low, 1), round(high, 1), wins) == (-3.8, -6.4, -1.1, 17)

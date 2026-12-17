@@ -2,7 +2,7 @@
 
 Bài tập lớn môn Nhập môn Trí tuệ nhân tạo, học kỳ 2026.1, Đại học Bách khoa Hà Nội.
 
-Nhóm chạy lại thuật toán **G2P** ([Liao và cộng sự, 2025](https://arxiv.org/abs/2503.20205)), đưa vào dòng xe Hà Nội, tìm chỗ nó kém đi, rồi cải tiến thành **P3**. P3 được dùng theo hai cách: luật chọn đèn trực tiếp và đầu vào cho mô hình học tăng cường.
+Nhóm chạy lại thuật toán **G2P** ([Liao và cộng sự, 2025](https://arxiv.org/abs/2503.20205)), đưa vào dòng xe Hà Nội, tìm chỗ nó kém đi, rồi cải tiến thành **P3**. P3 được dùng theo hai cách: luật chọn đèn trực tiếp và đầu vào cho mô hình học tăng cường. Ở nút 1, nhóm phát triển tiếp **P4**: thử trước nhiều kế hoạch đèn cho 25 giây tới rồi chọn kế hoạch xe ít phải chờ nhất.
 
 ![Demo 17 nút: đèn cố định bên trái, P3-nối bên phải](docs/images/demo-17-nut.png)
 
@@ -27,6 +27,17 @@ Thời gian chờ trung bình mỗi xe, đơn vị giây. Bộ xe dùng để ch
 
 ![Demo nút 1: G2P bên trái, P3 bên phải](docs/images/demo-nut-1.png)
 
+**P4 ở nút 1** (20 bộ xe mới khác, 3001–3020)
+
+| Lượng xe | P4 | P3 | G2P | Max-Pressure | Đèn cố định |
+|---|---:|---:|---:|---:|---:|
+| Mức chính | **36,6** | 40,4 | 57,2 | 47,0 | 72,2 |
+| Nhiều hơn 30% | 78,4 | 82,2 | 79,0 | 115,7 | 154,7 |
+
+- Ở mức chính, P4 giảm 9% so với P3 (3,8 giây, khoảng tin cậy 95% từ 1,1 đến 6,4; tốt hơn ở 17/20 bộ xe) và 36% so với G2P (20/20).
+- Khi nhiều hơn 30% xe, P4 chưa phân biệt được với P3 và G2P.
+- P4 cần biết vị trí và hướng rẽ của từng xe, nhiều thông tin hơn P3. Hai hướng A→D và C→A vẫn phải chờ lâu như với P3.
+
 **Cả khu 17 nút đèn quanh Cầu Giấy** (kịch bản giả định, lần chấm 2: 20 bộ xe mới 31–50)
 
 | Cách điều khiển | Chờ TB |
@@ -44,7 +55,7 @@ Thời gian chờ trung bình mỗi xe, đơn vị giây. Bộ xe dùng để ch
 - Gộp 3 bản đã học của P3-nối (lần chấm 3, bộ xe 51–70) không giúp rõ rệt: 124,6 so với 125,7 giây.
 - "Giới hạn 120 giây": hàng xe đứng chờ quá 120 giây phải được xanh ở lượt quyết định kế tiếp.
 
-Bảng đầy đủ: [nút 1](experiments/nut1-lan/KET-QUA.md); 17 nút [lần 1](experiments/khu-rong/KET-QUA.md), [lần 2](experiments/khu-rong/KET-QUA-2.md), [lần 3](experiments/khu-rong/KET-QUA-3.md).
+Bảng đầy đủ: [nút 1](experiments/nut1-lan/KET-QUA.md); [P4](experiments/nut1-lan/KET-QUA-P4.md) và [cách thử P4](experiments/nut1-lan/CACH-THU-P4.md); 17 nút [lần 1](experiments/khu-rong/KET-QUA.md), [lần 2](experiments/khu-rong/KET-QUA-2.md), [lần 3](experiments/khu-rong/KET-QUA-3.md).
 
 ### Giới hạn
 
@@ -68,6 +79,8 @@ Cần Windows, Python 3.12 và [uv](https://docs.astral.sh/uv/). SUMO 1.28 đư�
 uv sync
 uv run pytest                                      # tính lại các số chính từ kết quả thô
 uv run python experiments/nut1-lan/bang.py         # bảng nút 1
+uv run python experiments/nut1-lan/ket_qua_p4.py   # bảng P4 (thêm "thu" để xem mọi bản đã thử)
+uv run python experiments/nut1-lan/p4.py 6 p4-k25n200v50u200h300,p3-15 3001     # chạy lại P4 và P3 trên 1 bộ xe
 uv run python experiments/khu-rong/bang2.py        # bảng 17 nút, lần chấm 2 (bang.py: lần 1, bang3.py: lần 3)
 uv run python experiments/nut1-lan/moi.py 6 7      # mô phỏng lại 7 lượt đầu của nút 1 bằng 6 tiến trình
 ```
@@ -77,7 +90,7 @@ Chạy lại phần 17 nút và phần học: [experiments/khu-rong/README.md](e
 ## Cấu trúc
 
 ```text
-experiments/nut1-lan/    Nút 1: chạy 7 cách điều khiển, kết quả 420 lượt
+experiments/nut1-lan/    Nút 1: chạy 7 cách điều khiển, kết quả 420 lượt; P4 (p4.py, kehoach.py)
 experiments/khu-rong/    17 nút: mạng đường, sinh xe, luật, học tăng cường, mô hình đã học, kết quả
 experiments/cau-giay-v2/ Đầu vào đã chốt: mạng nút 1, cấu hình mô phỏng, tốc độ xe thoát
 cau_giay_v2/             P3 (policy.py), vòng mô phỏng và cách đo
