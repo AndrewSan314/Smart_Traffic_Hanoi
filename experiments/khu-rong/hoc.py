@@ -25,9 +25,9 @@ from torch.nn import functional as F
 from cau_giay_bench.learning import Frap,features
 from cau_giay_v2.policy import effective_lanes,pressure
 torch.set_num_threads(1)
-ARMS=('g2p-mplight+120','p3-mplight+120','g2p-lien+120','p3-lien+120')      # 2 x 2: pressure (G2P, P3) x neighbours (no, yes). 'g2p-mplight' (paper, no waiting limit) and 'p3-lien-on+120' are the second batch (KR_ARMS)
+ARMS=('g2p-mplight+120','p3-mplight+120','g2p-lien+120','p3-lien+120')      # 2 x 2: pressure (G2P, P3) x neighbours (no, yes). 'g2p-mplight' (paper, no waiting limit) and 'p3-lien-on+120' are the second batch (KR_ARMS). 'mplight+120' (plain MPLight: queue pressure only, no G2P or P3 input) is the third
 if os.environ.get('KR_ARMS'): ARMS=tuple(os.environ['KR_ARMS'].split(','))
-INITS=(1701,1702,1703); TRAIN=tuple(range(101,113)); VAL=tuple(range(201,205)); TEST=tuple(range(21,31))
+INITS=tuple(map(int,os.environ.get('KR_INITS','1701,1702,1703').split(','))); TRAIN=tuple(range(101,113)); VAL=tuple(range(201,205)); TEST=tuple(range(*map(int,os.environ.get('KR_TEST','21,31').split(','))))
 EPISODES,MARKS=36,(24,36); GAMMA,LR,BATCH,UPDATES,REPLAY,SYNC=.95,7e-4,64,512,40000,256
 ROOT=HERE/'hoc'; NEAR,FLOW=4,30      # at most 4 neighbours, each exchanging at least 30 vehicles per traffic set
 
@@ -95,7 +95,7 @@ class Head:
     def reset(self): self.told={}; self.last=None; self.since={}; self.total=0.; self.discount=1.
 
     def see(self,s,c):
-        x=features('g2p-mplight',s,c,None)
+        x=features('mplight' if self.brain.kind=='mplight' else 'g2p-mplight',s,c,None)
         if self.brain.kind.startswith('p3'):
             here=effective_lanes(self.node,self.node.active[c.index])
             for i,m in enumerate(self.node.moves):

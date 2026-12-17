@@ -6,6 +6,8 @@ Nhóm chạy lại thuật toán **G2P** ([Liao và cộng sự, 2025](https://a
 
 ![Demo 17 nút: đèn cố định bên trái, P3-nối bên phải](docs/images/demo-17-nut.png)
 
+**Slide trình bày:** [slides/main-ket-qua.pdf](slides/main-ket-qua.pdf)
+
 ## Kết quả
 
 Thời gian chờ trung bình mỗi xe, đơn vị giây. Bộ xe dùng để chấm không được dùng để chỉnh luật hay huấn luyện.
@@ -25,27 +27,29 @@ Thời gian chờ trung bình mỗi xe, đơn vị giây. Bộ xe dùng để ch
 
 ![Demo nút 1: G2P bên trái, P3 bên phải](docs/images/demo-nut-1.png)
 
-**Cả khu 17 nút đèn quanh Cầu Giấy** (kịch bản giả định, 10 bộ xe)
+**Cả khu 17 nút đèn quanh Cầu Giấy** (kịch bản giả định, lần chấm 2: 20 bộ xe mới 31–50)
 
 | Cách điều khiển | Chờ TB |
 |---|---:|
-| Đèn cố định | 188,4 |
-| Luật G2P / Max-Pressure / P3 (có giới hạn 120 giây) | 156,9 / 152,1 / 149,5 |
-| G2P-MPLight gốc (không có giới hạn 120 giây) | 137,8 |
-| G2P-MPLight / G2P-nối (có giới hạn 120 giây) | 134,5 / 134,5 |
-| P3-MPLight (có giới hạn 120 giây) | 124,0 |
-| **P3-nối** (có giới hạn 120 giây) | **121,2** |
+| Đèn cố định | 197,5 |
+| Luật G2P / Max-Pressure / P3 (có giới hạn 120 giây) | 154,7 / 161,4 / 153,4 |
+| G2P-MPLight gốc (không có giới hạn 120 giây) | 144,3 |
+| MPLight / G2P-MPLight / G2P-nối (có giới hạn 120 giây) | 143,2 / 136,2 / 145,8 |
+| P3-MPLight (có giới hạn 120 giây) | 135,2 |
+| **P3-nối** (có giới hạn 120 giây) | **135,1** |
 
-- P3-nối giảm 36% so với đèn cố định, tốt hơn ở 10/10 bộ xe. So với G2P-MPLight gốc: giảm 12%, tốt hơn ở 8/10 bộ xe.
-- Chỉ thay cách tính áp lực G2P bằng P3 trong mô hình có nối nút: giảm 13,2 giây (từ 3,7 đến 22,7).
+- P3-nối giảm 32% so với đèn cố định (20/20 bộ xe), 13% so với luật G2P (18/20) và 16% so với Max-Pressure (17/20).
+- Trong mô hình có nối nút, thay áp lực G2P bằng P3 giảm 10,8 giây (khoảng tin cậy 95% từ 1,2 đến 20,3).
+- P3-nối và G2P-MPLight (cùng có giới hạn 120 giây) **chưa phân biệt được**: chênh −1,1 giây, từ −9,1 đến +6,8. So với G2P-MPLight gốc: −9,2 giây, từ −20,4 đến +2,0, cũng chưa kết luận được. Ở lần chấm 1 chỉ có 10 bộ xe, mức chênh này là −16,6 giây.
+- Gộp 3 bản đã học của P3-nối (lần chấm 3, bộ xe 51–70) không giúp rõ rệt: 124,6 so với 125,7 giây.
 - "Giới hạn 120 giây": hàng xe đứng chờ quá 120 giây phải được xanh ở lượt quyết định kế tiếp.
 
-Bảng đầy đủ: [nút 1](experiments/nut1-lan/KET-QUA.md), [17 nút](experiments/khu-rong/KET-QUA.md).
+Bảng đầy đủ: [nút 1](experiments/nut1-lan/KET-QUA.md); 17 nút [lần 1](experiments/khu-rong/KET-QUA.md), [lần 2](experiments/khu-rong/KET-QUA-2.md), [lần 3](experiments/khu-rong/KET-QUA-3.md).
 
 ### Giới hạn
 
 - Toàn bộ là mô phỏng. Chỉ nút 1 có số đếm xe thật; lượng xe và lịch đèn của 16 nút còn lại là giả định.
-- Trên 17 nút, chưa đủ để kết luận **luật** P3 hơn luật G2P hay Max-Pressure, hay việc nối nút tự nó có lợi.
+- Trên 17 nút, chưa đủ để kết luận **luật** P3 hơn luật G2P hay Max-Pressure, hay việc nối nút tự nó có lợi (P3-nối ngang P3-MPLight).
 - Khoảng tin cậy tính theo bộ xe, chưa hiệu chỉnh cho việc so nhiều cặp. Mỗi mô hình học 3 lần, 36 lượt.
 - G2P-MPLight trên khu Cầu Giấy là bản nhóm tự cài. Bài báo không nêu siêu tham số nên nhóm tự chọn.
 
@@ -64,7 +68,7 @@ Cần Windows, Python 3.12 và [uv](https://docs.astral.sh/uv/). SUMO 1.28 đư�
 uv sync
 uv run pytest                                      # tính lại các số chính từ kết quả thô
 uv run python experiments/nut1-lan/bang.py         # bảng nút 1
-uv run python experiments/khu-rong/bang.py         # bảng 17 nút
+uv run python experiments/khu-rong/bang2.py        # bảng 17 nút, lần chấm 2 (bang.py: lần 1, bang3.py: lần 3)
 uv run python experiments/nut1-lan/moi.py 6 7      # mô phỏng lại 7 lượt đầu của nút 1 bằng 6 tiến trình
 ```
 
@@ -79,6 +83,7 @@ experiments/cau-giay-v2/ Đầu vào đã chốt: mạng nút 1, cấu hình mô
 cau_giay_v2/             P3 (policy.py), vòng mô phỏng và cách đo
 cau_giay_bench/          G2P, Max-Pressure, SCMP, cảm biến, đồng hồ đèn, mạng FRAP
 district_traffic/, configs/  Kích thước và tốc độ từng loại xe
+slides/                  Slide trình bày (PDF)
 demo/phat-lai/           Demo phát lại và code dựng demo
 data/                    Số đếm, lịch đèn, vị trí đèn và nguồn của từng tệp
 docs/                    Thiết kế thí nghiệm, kiểm tra quy trình học

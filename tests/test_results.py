@@ -32,3 +32,17 @@ def test_17_junction_waits_and_headline_gaps():
     assert average["rl-g2p-mplight"] == 137.8
     gap, low, high, wins = bang.gap(results, "rl-p3-lien+120", "fixed", wait)
     assert (round(gap, 1), round(low, 1), round(high, 1), wins) == (-67.1, -77.7, -56.6, 10)
+
+
+def test_17_junction_second_and_third_rounds():
+    bang = load("khu-rong")
+    wait = lambda r: r["all"]["wait"]
+    bang.T = 2.093024
+    for seeds, best, first, other, second in ((range(31, 51), "rl-p3-lien+120", 135.1, "fixed", 197.5), (range(51, 71), "rl-gop-p3-lien+120", 124.6, "rl-gop-g2p-mplight+120", 126.4)):
+        bang.S = seeds
+        results = bang.load()
+        average = lambda m: round(mean(wait(results[m][s]) for s in seeds), 1)
+        assert (average(best), average(other)) == (first, second)
+    bang.S = range(31, 51)
+    gap, low, high, wins = bang.gap(bang.load(), "rl-p3-lien+120", "fixed", wait)
+    assert (round(gap, 1), round(low, 1), round(high, 1), wins) == (-62.5, -67.6, -57.3, 20)

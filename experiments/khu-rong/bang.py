@@ -2,7 +2,7 @@
 import csv,json,math
 from pathlib import Path
 from statistics import mean,stdev
-H=Path(__file__).resolve().parent; D=H/'so-sanh/chinh'; S=range(21,31); T=2.262157
+H=Path(__file__).resolve().parent; D=H/'so-sanh/chinh'; S=range(21,31); T=2.262157; INITS=3
 NAME={'fixed':'Lịch cố định','webster':'Lịch cố định, nút 1 chia theo Webster','g2p':'G2P','mp':'Max-Pressure','scmp':'SCMP','lane':'Áp lực theo làn','p3-15':'P3','unit-p2-15':'P2 (làn bằng nhau)'}
 def name(m):
     if m.startswith('rl-'): return m
@@ -15,7 +15,7 @@ def load():
     # trained models: first average the three initialisations inside each traffic set
     for a in {m.split('~')[0] for m in R if '~' in m}:
         g=[R.pop(m) for m in [m for m in R if m.startswith(a+'~')]]
-        if len(g)==3: R[a]={s:dict(all={k:mean(x[s]['all'][k] for x in g) for k in g[0][s]['all']},groups={'khao-sat':{k:mean(x[s]['groups']['khao-sat'][k] for x in g) for k in g[0][s]['groups']['khao-sat']}},
+        if len(g)==INITS: R[a]={s:dict(all={k:mean(x[s]['all'][k] for x in g) for k in g[0][s]['all']},groups={'khao-sat':{k:mean(x[s]['groups']['khao-sat'][k] for x in g) for k in g[0][s]['groups']['khao-sat']}},
             teleports=mean(x[s]['teleports'] for x in g),starve={'x':[mean(max(max(v) for v in x[s]['starve'].values()) for x in g)]},inits=[mean(x[q]['all']['wait'] for q in S) for x in g]) for s in S}
     return R
 def gap(R,a,b,f):
